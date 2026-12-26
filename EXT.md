@@ -201,6 +201,16 @@ Access-Control-Expose-Headers: Apron-Connection-Status, Retry-After
 - It shows `error`, cut to 300 characters, as the connection error.
 - Until `Retry-After` passes, up to a day, it holds back reconnects, manual
   retries included.
+- The connect screen asks too when a server's handshake fails, and shows
+  `error` there.
+- Where the browser blocks the reply (no CORS headers), apron-web asks again in
+  `no-cors` mode. An answer there, which it can't read, means something answers
+  at the address but the handshake failed: most often, the server doesn't allow
+  apron-web's origin, though a proxy, a redirect or a wrong path look the same.
+  apron-web then suggests checking the allowed origins, naming its host, for an
+  address with a path, on a server it has neither connected to since the page
+  opened nor kept a session for. A server that refuses an origin should still
+  answer this request as above, so that clients can say why for certain.
 
 ---
 
