@@ -38,7 +38,7 @@
 		onmessage?: (userId: string) => void;
 		/** Offer removing members (`room_leave` with `user_id`, §4.2.2): Remove from room, in every row's menu but yours. */
 		onremove?: (userId: string) => void;
-		/** Offer adding people (`room_join` with `user_id`): a + after the count, which opens an <AddMembersForm>. */
+		/** Offer adding people (`room_join` with `user_id`): a + after the count, which opens a <PeopleForm>. */
 		onadd?: () => void;
 		/** A change is under way (a remove, or a direct message being started): the rows' menus offer only Profile. */
 		busy?: boolean;
@@ -71,7 +71,7 @@
 	const unlisted = $derived(count !== undefined && count > listed ? count - listed : 0);
 
 	/**
-	 * A row's menu: Profile, then Direct message (not to a system identity) and Remove from room on everyone but you,
+	 * A row's menu: Profile, then Direct message (not to a system identity, nor an account waiting in a lobby) and Remove from room on everyone but you,
 	 * where offered, neither while a change is under way. A right-click, the context menu key or a long press opens it
 	 * where that was, and ↓ or ↑ on the name beneath the row; a click or tap opens their profile.
 	 */
@@ -87,7 +87,7 @@
 	function choicesFor(person: MemberListPerson): ContextMenuChoice[] {
 		const choices: ContextMenuChoice[] = [{ value: 'profile', label: 'Profile', icon: profileIcon }];
 		if (person.you || busy) return choices;
-		if (onmessage && !person.system) choices.push({ value: 'message', label: 'Direct message', icon: messageIcon });
+		if (onmessage && !person.system && !person.waiting) choices.push({ value: 'message', label: 'Direct message', icon: messageIcon });
 		if (onremove) choices.push({ value: 'remove', label: 'Remove from room', danger: true, icon: removeIcon });
 		return choices;
 	}

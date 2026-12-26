@@ -413,6 +413,8 @@ export interface MemberListPerson {
 	you?: boolean;
 	/** A system identity (`~`, Appendix A.1): nothing is sent to it, so its menu offers no Direct message. */
 	system?: boolean;
+	/** An account waiting in a server's lobby, which no room takes until it's welcomed in: no Direct message either. */
+	waiting?: boolean;
 }
 
 /** One group of a MemberList: Online, Offline, or with key `members` the one list of a server without status (§4.5), which has no heading and never folds. */
@@ -737,7 +739,7 @@ export interface Face {
 	remote?: string;
 }
 
-/** Someone in a PeoplePicker's list of people to pick (PrivateRoomForm, AddMembersForm). */
+/** Someone in a PeoplePicker's list of people to pick (PeopleForm). */
 export interface PickPerson extends Face {
 	/** Shown under the name, such as why they can't be picked. Defaults to `@user_id`. */
 	detail?: string;
@@ -819,7 +821,7 @@ export interface SearchFoot {
 	busy?: boolean;
 }
 
-/** One of your private rooms, offered to leave in a PrivateRoomForm at the limit. */
+/** One of your private rooms, offered to leave in a PeopleForm starting one, at the limit. */
 export interface PickRoom {
 	id: string;
 	name: string;
