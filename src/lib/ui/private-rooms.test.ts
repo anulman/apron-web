@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { ClientSnapshot, OperationHandle, RoomSnapshot } from '$lib/protocol/client';
-import { roomSnapshot as room } from '$lib/test/builders';
-import { addRoomMembers, aloneIn, ArrivalWatch, directRoomWith, messageUser, NO_PRIVATE_ROOMS, othersIn, privateRoomLine, privateRooms, quietestFirst, recentFirst, startPrivateRoom } from './private-rooms';
+import { messageRecord, roomSnapshot as room, timelineOf } from '$lib/test/builders';
+import { addRoomMembers, aloneIn, ArrivalWatch, directRoomWith, messageUser, NO_PRIVATE_ROOMS, othersIn, postedSinceAdded, privateRoomLine, privateRooms, quietestFirst, recentFirst, startPrivateRoom } from './private-rooms';
 
 const members = (...ids: string[]) => ids.map((user_id) => ({ user_id }));
 const dm = (id: string, ...ids: string[]) => room(id, [], { private: true, namedForMembers: true, members: members('ada', ...ids) });
@@ -150,6 +150,23 @@ describe('ArrivalWatch', () => {
 		watch.reset();
 		expect(watch.next(snapshot([room('lobby'), dm('p7', 'carol')]))).toEqual([]);
 		expect(watch.added).toEqual([]);
+	});
+});
+
+describe('postedSinceAdded', () => {
+	const by = (id: number, roomId: string, user: string) => messageRecord(id, roomId, { from: { user_id: user } });
+
+	it('says the rooms you were added to that you posted in, or in a thread of, since your latest join', () => {
+		const joined = { memberships: [{ log_id: '50', entries: [{ user: { user_id: 'ada' }, joined: true }] }] };
+		const rooms = [
+			room('p1', [by(60, 'p1', 'bob'), by(61, 'p1', 'ada')]),
+			room('p2', [by(60, 'p2', 'bob')]),
+			room('p3', [by(60, 'p3', 'bob')]),
+			room('t3', [by(61, 't3', 'ada')], { parentRoomId: 'p3' }),
+			// What you said before you left and were added again doesn't count.
+			room('p4', [], { timeline: { ...timelineOf('p4', [by(10, 'p4', 'ada'), by(60, 'p4', 'bob')]), ...joined } })
+		];
+		expect(postedSinceAdded(rooms, ['p1', 'p2', 'p3', 'p4'], 'ada')).toEqual(['p1', 'p3']);
 	});
 });
 
