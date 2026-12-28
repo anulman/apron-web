@@ -1,3 +1,4 @@
+import { product } from '$lib/product';
 import { titled } from '$lib/naming';
 import { DEFAULT_ROOM_ID } from '$lib/protocol/client-types';
 import { withoutBidiOverrides } from '$lib/protocol/plain-text';
@@ -53,8 +54,8 @@ export interface TabPlace {
  */
 export function tabTitle(unread: number, flash: boolean, place: TabPlace = {}): string {
 	if (flash) return '@ You were mentioned';
-	const server = place.server && place.server !== 'Apron' ? place.server : undefined;
-	const title = [place.thread, place.room, server, 'Apron'].filter(Boolean).join(' · ');
+	const server = place.server && place.server !== product ? place.server : undefined;
+	const title = [place.thread, place.room, server, product].filter(Boolean).join(' · ');
 	return unread > 0 ? `(${unread > 999 ? '999+' : unread}) ${title}` : title;
 }
 

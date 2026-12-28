@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '$lib/product';
 	import { onMount } from 'svelte';
 	import type { FeedbackState } from '$lib/ui/feedback.svelte';
 	import { onLoadFailed } from '$lib/ui/lazy.svelte';
@@ -22,7 +23,7 @@
 	let { feedback, error, ondismisserror, job, showJob = false }: Props = $props();
 
 	// Code asked for that didn't load (a dialog, a popover) shows nothing by itself: say so, once for each try.
-	onMount(() => onLoadFailed(() => feedback.error('Unable to load that part of Apron. Check your connection, then try again.')));
+	onMount(() => onLoadFailed(() => feedback.error(brand('loadFailed'))));
 </script>
 
 <!-- An error stays until closed or the next request; a pending line goes by itself. -->

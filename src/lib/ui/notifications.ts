@@ -1,3 +1,4 @@
+import { brand, product } from '$lib/product';
 import { embedsLabel } from '$lib/protocol/embeds';
 import { compareLogIds } from '$lib/protocol/reducer';
 import { withoutBidiOverrides } from '$lib/protocol/plain-text';
@@ -277,7 +278,7 @@ export function readPush(payload: unknown, titles?: ReadonlyMap<string, Readonly
  * notifications is showing: browsers expect each push to leave one showing,
  * and WebKit revokes a subscription whose pushes don't.
  */
-export const QUIET_PUSH = { title: 'Apron', options: { body: 'Open Apron to catch up.', tag: 'apron:push', renotify: false, silent: true } satisfies ShowNotificationOptions };
+export const QUIET_PUSH = { title: product, options: { body: brand('catchUp'), tag: 'apron:push', renotify: false, silent: true } satisfies ShowNotificationOptions };
 
 /** A notification showing, as the service worker lists it. */
 type VisibleNotification = Pick<Notification, 'title' | 'body' | 'tag' | 'data' | 'icon'>;

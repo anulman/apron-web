@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '$lib/product';
 	import Bell from '@lucide/svelte/icons/bell';
 	import Button from '$lib/design/components/Button.svelte';
 	import Nudge from '$lib/design/components/Nudge.svelte';
@@ -21,7 +22,7 @@
 	}
 	let { from, room, reply = false, whenClosed, pointer = false, onaccept, ondecline }: Props = $props();
 
-	let detail = $derived(`${from !== undefined ? `${from} ${reply ? 'replied to you' : 'mentioned you'}${room !== undefined ? ` in ${room}` : ''}. ` : ''}Apron can alert you on this device${whenClosed ? ', even when it’s closed' : ' while it’s open'}.`);
+	let detail = $derived(`${from !== undefined ? `${from} ${reply ? 'replied to you' : 'mentioned you'}${room !== undefined ? ` in ${room}` : ''}. ` : ''}${brand(whenClosed ? 'notifyClosed' : 'notifyOpen')}`);
 </script>
 
 <Nudge title="Get notified about mentions and replies?" {detail} note={pointer ? 'You can change this any time in Preferences.' : undefined} {pointer} onescape={ondecline} testid="notify-prompt">

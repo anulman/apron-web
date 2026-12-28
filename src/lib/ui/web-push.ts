@@ -1,3 +1,4 @@
+import { brand } from '$lib/product';
 import type { PushRegistration, PushStatus } from '$lib/protocol/client';
 import { webPushConfig } from '$lib/protocol/client-views';
 import type { ServerParams } from '$lib/protocol/types';
@@ -80,8 +81,8 @@ const REASON_SHOWN_MAX = 80;
 export function pushStatusNote(status: PushStatus | undefined): { text: string; tone?: 'warn' } | undefined {
 	if (status?.state !== 'failing' && status?.state !== 'paused') return undefined;
 	const why = reasonText(status.reason) ?? '';
-	if (status.state === 'failing') return { text: `Some notifications couldn’t reach this device while Apron was closed${why}.`, tone: 'warn' };
-	return { text: `Notifications while Apron is closed are paused on the server${why}.` };
+	if (status.state === 'failing') return { text: brand('pushFailed', {why}), tone: 'warn' };
+	return { text: brand('pushPaused', {why}) };
 }
 
 /**
