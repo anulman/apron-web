@@ -391,7 +391,13 @@ export class Transport {
 			}
 			this.#hooks.emit();
 		};
-		socket.onclose = () => {
+		socket.onclose = (event) => {
+			if (event?.code === 1008 && this.#isCurrentSocket(id, socket) && sessionStorage.getItem('pip.studio.token')) {
+				sessionStorage.removeItem('pip.studio.token');
+				location.replace('/');
+				location.reload();
+				return;
+			}
 			// Closed while a check of it waits with a standby opening beside it (the close the browser held while the
 			// page was frozen, delivered once it runs again): the standby carries on, as when the check runs out.
 			if (this.#isCurrentSocket(id, socket) && this.#standby && this.#waiting?.socket === socket && !this.#waiting.opening) this.#replaceQuiet(true);

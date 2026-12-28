@@ -1,3 +1,4 @@
+import { brand } from '$lib/product';
 import type { ServerParams } from '$lib/protocol/types';
 import { MAX_LABEL_CHARS } from '$lib/protocol/client-views';
 import { cleanPlainText } from '$lib/protocol/plain-text';
@@ -336,7 +337,7 @@ export function versionWarning(apron: number, ours: number, oldest = ours): { ti
 	if (apron >= oldest && apron <= ours) return undefined;
 	return {
 		title: apron > ours ? 'Newer protocol.' : 'Older protocol.',
-		text: `This server speaks Apron v${apron} and this app speaks v${ours}, so some features may not work.`
+		text: brand('protocolMismatch', {server: apron, client: ours})
 	};
 }
 

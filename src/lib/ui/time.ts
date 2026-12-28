@@ -14,7 +14,7 @@ export const MAX_DATE_MS = 8_640_000_000_000_000;
  */
 export function idMillis(id: string): number | undefined {
 	const millis = Number(id);
-	return Number.isSafeInteger(millis) && millis > 0 && millis <= MAX_DATE_MS ? millis : undefined;
+	return Number.isSafeInteger(millis) && millis >= 1_000_000_000_000 && millis <= MAX_DATE_MS ? millis : undefined;
 }
 
 function eventMillis(event: MessageRecord): number | undefined {

@@ -1,3 +1,4 @@
+import { brand } from '$lib/product';
 import { describeError, isCancelled, type PasskeyStage } from './passkey-notes';
 import { startupMark } from '../startup-marks';
 import { requestPasskey, signalPasskeyLabel } from './webauthn';
@@ -1954,6 +1955,10 @@ export class ChatClient {
 					if (answered && this.pushUnregisters.get(key) === entry) this.pushUnregisters.delete(key);
 				});
 			}
+		}
+		if (this.pipServer() && this.sessionToken && this.you?.user_id === 'owner') {
+			const response = await fetch('/auth/logout', { method: 'POST', headers: { Authorization: `Bearer ${this.sessionToken}`, 'Content-Type': 'application/json' }, body: '{}' });
+			if (!response.ok) throw new Error('Sign out was not confirmed.');
 		}
 		this.sessionToken = undefined;
 		this.storeSession(undefined);
@@ -5702,8 +5707,8 @@ export class ChatClient {
 		let method: string | null = null;
 		let added: string | null = null;
 		try {
-			this.adoptSessionKeptUnnormalized();
-			stored = globalThis.localStorage?.getItem(this.sessionStorageKey()) ?? null;
+			if (!this.pipServer()) return;
+			stored = globalThis.sessionStorage?.getItem('pip.studio.token') ?? null;
 			method = globalThis.localStorage?.getItem(this.signInMethodKey()) ?? null;
 			added = globalThis.localStorage?.getItem(this.addedMethodsKey()) ?? null;
 		} catch {
@@ -5783,18 +5788,17 @@ export class ChatClient {
 		}
 	}
 
-	/** Keeps the session's token, and whose it is (`userId`) where the sign-in said so; a token alone forgets whose. */
-	private storeSession(token: string | undefined, userId?: string): void {
+	private pipServer(): boolean {
+		const here = globalThis.location;
+		return !!here && this.serverUrl === `${here.protocol === 'https:' ? 'wss:' : 'ws:'}//${here.host}/ws`;
+	}
+
+	private storeSession(token: string | undefined, _userId?: string): void {
+		if (!this.pipServer()) return;
 		try {
-			const storage = globalThis.localStorage;
-			if (!storage) return;
-			if (token) storage.setItem(this.sessionStorageKey(), token);
-			else storage.removeItem(this.sessionStorageKey());
-			if (token && userId) storage.setItem(keptSessionUserKey(this.serverUrl), userId);
-			else storage.removeItem(keptSessionUserKey(this.serverUrl));
-		} catch {
-			// Best effort; the in-memory token still covers this page's lifetime.
-		}
+			if (token) sessionStorage.setItem('pip.studio.token', token);
+			else sessionStorage.removeItem('pip.studio.token');
+		} catch { /* In-memory only. */ }
 	}
 
 	private retryAfterRemaining(): number | undefined {
@@ -5849,7 +5853,7 @@ function linkMethod(offered: readonly ProposalScheme[]): ProposalScheme | 'link'
 /** Why a greeting couldn't be read (`greet`), as the connect screen says it. */
 const CANT_REACH = 'Can’t reach the server. Check the address and try again.';
 const NO_ANSWER = 'The server didn’t answer. Check the address and try again.';
-const NOT_APRON = 'This address answered, but not as an Apron server. Check the whole address, including its path.';
+const NOT_APRON = brand('wrongServer');
 
 /** The error for a proposal to a server that doesn’t offer its scheme. */
 const NOT_OFFERED: Record<ProposalScheme, string> = {
