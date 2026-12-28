@@ -1,3 +1,4 @@
+import { brand } from '$lib/product';
 import { mergeExt } from '$lib/protocol/client-internals';
 import type { WebSocketFactory } from '$lib/protocol/client-types';
 import { editLiveText, liveTextDecoder, type LiveFetch } from '$lib/protocol/live-text';
@@ -183,7 +184,7 @@ const photos = [
 ];
 
 const seed: { id: string; from: string; text: string; embeds?: JsonObject[] }[] = [
-	{ id: '1710000000001', from: 'ada', text: 'Welcome to Apron! This is the full app running against an in-memory protocol server.' },
+	{ id: '1710000000001', from: 'ada', text: brand('previewWelcome') },
 	{ id: '1710000000002', from: 'grace', text: 'Try **markdown**, emoji :wave:, and mentioning @ada.' },
 	{ id: '1710000000003', from: 'linus', text: 'This message started in #general; it now lives in the Deploy checklist thread.' },
 	{ id: '1710000000004', from: 'margaret', text: 'Open a thread, react to a message, or send something below.' },

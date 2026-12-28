@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '$lib/product';
 	import { resolve } from '$app/paths';
 	import { ArchiveError, parseArchive, type Archive } from '$lib/archive/archive';
 	import { ArchiveServer } from '$lib/archive/archive-server';
@@ -66,7 +67,7 @@
 
 <svelte:head>
 	<meta name="robots" content="noindex" />
-	{#if !reading}<title>Read an export · Apron</title>{/if}
+	{#if !reading}<title>{brand('exportTitle')}</title>{/if}
 </svelte:head>
 
 {#if reading}
@@ -93,7 +94,7 @@
 			{#if error}<p class="ap-form-note ap-tone-danger" role="alert">{error}</p>{/if}
 			<div class="ap-connect-actions">
 				{#if busy}<TypingDots />{/if}
-				<Button variant="ghost" label="Back to Apron" onclick={() => window.location.assign(resolve('/'))} />
+				<Button variant="ghost" label={brand('back')} onclick={() => window.location.assign(resolve('/'))} />
 				<Button type="submit" variant="primary" disabled={busy} label="Choose a file…" />
 			</div>
 		</form>

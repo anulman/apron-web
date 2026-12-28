@@ -1,3 +1,4 @@
+import { brand } from '$lib/product';
 /**
  * An archive (ARCHIVE.md): what this client has stored from one server, as
  * JSON Lines. A header, then lines that each hold the arrays of a `room_list`
@@ -232,8 +233,8 @@ export function archiveFileName(url: string, when: Date): string {
 export function parseArchive(text: string): Archive {
 	const lines = text.split(/\r?\n/).filter((line) => line.trim() !== '');
 	const header = parseLine(lines[0] ?? '');
-	if (!header || !Object.hasOwn(header, 'apron_archive')) throw new ArchiveError('This file isn’t an Apron export.');
-	if (header.apron_archive !== ARCHIVE_VERSION) throw new ArchiveError('This export is from a newer version of Apron, which this one can’t read.');
+	if (!header || !Object.hasOwn(header, 'apron_archive')) throw new ArchiveError(brand('notExport'));
+	if (header.apron_archive !== ARCHIVE_VERSION) throw new ArchiveError(brand('newerExport'));
 	const archive: Archive = {
 		server: typeof header.server === 'string' ? header.server : '',
 		exportedAt: typeof header.exported_at === 'string' ? header.exported_at : '',
