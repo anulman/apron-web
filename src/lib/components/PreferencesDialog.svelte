@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '$lib/product';
 	import { untrack, type Snippet } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { clearLabels, historySettings, RETENTIONS, storageUsed, type KeptSummary } from '$lib/history/settings.svelte';
@@ -152,7 +153,7 @@
 		if (notificationPermission === 'denied') return { text: 'Blocked by your browser. Allow notifications in its site settings.', tone: 'err' };
 		if (!notificationsSupported) return { text: 'Not available here. Use a supported browser over HTTPS.' };
 		if (!notificationsEnabled) return { text: notificationPermission === 'granted' ? 'Off.' : 'Your browser will ask for permission.' };
-		const open = 'On while Apron is open.';
+		const open = brand('alertsOpen');
 		if (!webPush) return { text: `${open} This server can’t alert when it’s closed.`, tone: 'ok' };
 		if (webPush.signIn) return { text: `${open} Sign in to be alerted when it’s closed.`, tone: 'ok' };
 		if (webPush.error) return { text: webPush.error, tone: 'err' };
@@ -161,7 +162,7 @@
 		if (webPush.enabled && pushesNothing) return { text: `${open} None of your choices below alert when it’s closed.`, tone: 'ok' };
 		// Some deliveries failed, which is worth noticing but needn't mean none arrive; paused is the server's choice, said plainly.
 		if (webPush.enabled && pushStopped) return { text: pushStopped.text, ...(pushStopped.tone ? { tone: pushStopped.tone } : {}) };
-		if (webPush.enabled) return { text: 'On, even when Apron is closed.', tone: 'ok' };
+		if (webPush.enabled) return { text: brand('alertsClosed'), tone: 'ok' };
 		return { text: open, tone: 'ok', action: 'Alert when it’s closed, too' };
 	});
 	let notificationsLocked = $derived(!notificationsEnabled && (!notificationsSupported || notificationPermission === 'denied'));
@@ -322,17 +323,17 @@
 			</SettingRow>
 			{#if webPush?.homeScreen}
 				<div class="ap-pref-push-more">
-					<Callout title="Add Apron to your Home Screen to be alerted when it’s closed">
+					<Callout title={brand('installAlerts')}>
 						<ol>
 							<li>Tap Share in Safari.</li>
 							<li>Choose Add to Home Screen.</li>
-							<li>Open Apron from your Home Screen and turn notifications on there.</li>
+							<li>{brand('enableAlerts')}</li>
 						</ol>
 					</Callout>
 				</div>
 			{:else if webPush?.installable}
 				<div class="ap-pref-push-more">
-					<Callout title="Install Apron as an app">
+					<Callout title={brand('install')}>
 						<p>It opens in its own window, with its notifications.</p>
 						{#snippet action()}<Button size="sm" variant="primary" label="Install app" onclick={oninstallapp} />{/snippet}
 					</Callout>
@@ -349,7 +350,7 @@
 					min={1}
 					onchange={onnotifyscopes}
 				/>
-				<p class="ap-pref-help">Whether Apron is open or closed. At least one stays on; the switch above turns notifications off.</p>
+				<p class="ap-pref-help">{brand('alertScope')}</p>
 			</div>
 		{:else if preferencesSection === 'media'}
 			<SettingRow title="Play animations" for="ap-media-animations" hint={animationNote} hintTestid="animations-note" class="ap-pref-media-setting">

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '$lib/product';
 	import { serverLook, type ChatClient } from '$lib/protocol/client';
 	import { withoutBidiOverrides } from '$lib/protocol/plain-text';
 	import { serverLabel, connectionStateOf, statusLabel } from '$lib/ui/connection';
@@ -56,7 +57,7 @@
 		return { label: statusLabel(session.snapshot, session.stalled), tone };
 	});
 	let shownYou = $derived(you ? { name: you.name ? withoutBidiOverrides(you.name) : `@${you.user_id}`, guest: !session.passkeySession } : undefined);
-	let protocol = $derived(typeof session.server?.apron === 'number' ? `Apron ${session.server.apron}` : undefined);
+	let protocol = $derived(typeof session.server?.apron === 'number' ? brand('protocolVersion', {version: session.server.apron}) : undefined);
 	/** Copies the address; whether it did, which its button then says for a moment. */
 	async function copyAddress(): Promise<boolean> {
 		try {

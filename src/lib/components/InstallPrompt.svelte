@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '$lib/product';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import EllipsisVertical from '@lucide/svelte/icons/ellipsis-vertical';
 	import HousePlus from '@lucide/svelte/icons/house-plus';
@@ -25,12 +26,12 @@
 
 	let detail = $derived(
 		way === 'in-app'
-			? 'This app’s browser can’t, so open Apron in your browser first.'
+			? brand('openBrowser')
 			: `It opens full screen, like an app${alerts ? ', and can alert you when it’s closed' : ''}.`
 	);
 </script>
 
-<Nudge title="Add Apron to your Home Screen?" {detail} onescape={ondecline} testid="install-prompt">
+<Nudge title={brand('addHome')} {detail} onescape={ondecline} testid="install-prompt">
 	{#snippet icon()}<HousePlus size={16} strokeWidth={2} />{/snippet}
 	{#if showingSteps && way !== 'prompt'}
 		<ol class="ap-nudge-steps" data-testid="install-steps">
@@ -48,7 +49,7 @@
 				<li>Confirm</li>
 			{:else}
 				<li>Open this app’s menu (<Ellipsis class="ap-nudge-glyph ap-inline-icon" role="img" aria-label="More" /> or <EllipsisVertical class="ap-nudge-glyph ap-inline-icon" role="img" aria-label="Menu" />) and choose to open the page in your browser</li>
-				<li>From there, add Apron to your Home Screen</li>
+				<li>{brand('addFromBrowser')}</li>
 			{/if}
 		</ol>
 		{#if way !== 'in-app'}<p class="ap-nudge-note">Not there? Open this page in {way === 'android' ? 'your browser' : 'Safari'} first.</p>{/if}

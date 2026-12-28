@@ -1,3 +1,4 @@
+import { product } from '$lib/product';
 import { loadAppearance, saveAppearance } from './storage';
 import { basesError, deriveTokens, forMode } from './theme-colors';
 
@@ -51,7 +52,7 @@ function themeCss(fonts: { sans: string; chat: string; mono: string }, colors = 
  * high contrast, black on white like a block print, for e-ink too.
  */
 export const THEMES = [
-	{ id: 'apron', name: 'Apron', css: themeCss({ sans: 'var(--font-sans-system)', chat: 'var(--font-sans)', mono: 'var(--font-mono-system)' }) },
+	{ id: 'apron', name: product, css: themeCss({ sans: 'var(--font-sans-system)', chat: 'var(--font-sans)', mono: 'var(--font-mono-system)' }) },
 	{
 		id: 'ferrous',
 		name: 'Ferrous',
