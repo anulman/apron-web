@@ -1,4 +1,6 @@
 <script module lang="ts">
+	import { brand } from '$lib/product';
+	import SettingRow from '$lib/design/components/SettingRow.svelte';
 	import type { ChatClient } from '$lib/protocol/client';
 	import type { SessionView } from '$lib/ui/session.svelte';
 	import type { NotificationPermissionState, NotificationTestResult } from '$lib/ui/notifications';
@@ -625,6 +627,22 @@
 	</span>
 {/snippet}
 {#snippet profileForm()}
+	<SettingRow title={brand('account')} stacked>
+		{#snippet control()}
+			<div class="ap-profedit-buttons" data-sveltekit-reload>
+				{#if you?.user_id === 'owner'}
+					<a class="ap-btn ap-btn-sm" href="/pip/#menu">Manage invitations and access</a>
+					<a class="ap-btn ap-btn-sm" href="/pip/#/customize">Customize apps</a>
+				{:else if you?.user_id !== 'guest'}
+					<a class="ap-btn ap-btn-sm" href="/pip/#viewer">Viewer account and sign-in</a>
+					<a class="ap-btn ap-btn-sm" href="/pip/#code">Redeem invitation</a>
+				{/if}
+				{#if you?.user_id === 'owner' || you?.user_id === 'guest'}
+					<a class="ap-btn ap-btn-sm" href="/pip/#/poll">Open apps</a>
+				{/if}
+			</div>
+		{/snippet}
+	</SettingRow>
 	<ProfileEditor
 		dialog={false}
 		userId={you?.user_id ?? '—'}
