@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand, product } from '$lib/product';
 	import Bell from '@lucide/svelte/icons/bell';
 	import BellOff from '@lucide/svelte/icons/bell-off';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
@@ -286,4 +287,5 @@
 		</MenuButton>
 	{/if}
 	{#if updating}<span class="ap-roomhead-updating" data-testid="room-updating" aria-hidden="true"></span>{/if}
+	<a class="ap-btn ap-btn-ghost" data-sveltekit-reload href="/pip/" aria-label={brand('account')}>{product}</a>
 </header>

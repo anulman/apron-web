@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '$lib/product';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Star from '@lucide/svelte/icons/star';
 	import X from '@lucide/svelte/icons/x';
@@ -49,7 +50,7 @@
 <div class={['ap-connect', page && 'ap-connect-page', className]}>
 	<div class="ap-connect-panel">
 		<header class="ap-connect-bar">
-			<h1 class="ap-connect-title">Apron Chat</h1>
+			<h1 class="ap-connect-title">{brand('chatTitle')}</h1>
 			{#if onclose}<button type="button" class="ap-iconbtn ap-iconbtn-lg ap-connect-close" aria-label="Close" title="Close" onclick={onclose}><X class="ap-x" aria-hidden="true" /></button>{/if}
 		</header>
 		{@render children?.()}

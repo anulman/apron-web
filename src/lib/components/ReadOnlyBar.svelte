@@ -7,6 +7,7 @@
 	 * way in this browser can use. Rooms can still be listed and read, without joining.
 	 */
 	interface Props {
+		visitor?: { name?: string; avatar?: string };
 		/** You read as a guest: signing in may let you post. */
 		guest?: boolean;
 		/** The server offers a way to sign in that this browser can use (signInScheme). Signed out, Sign in shows regardless. */
@@ -21,7 +22,7 @@
 		signedOut?: boolean;
 		onsignin: () => void;
 	}
-	let { guest = false, canSignIn = false, archive, signedOut = false, onsignin }: Props = $props();
+	let { visitor, guest = false, canSignIn = false, archive, signedOut = false, onsignin }: Props = $props();
 </script>
 
 <div class="ap-composer ap-composer-readonly" role="note">
@@ -31,7 +32,10 @@
 		{:else if archive}
 			{archive}
 		{:else if guest}
-			You’re reading as a guest. Sign in to post.
+			{#if visitor?.name}
+				<span class="visitor">{#if visitor.avatar}<img src={visitor.avatar} width="26" height="26" alt="" />{/if}{visitor.name}</span>
+			{/if}
+			<span>You’re not signed in.</span>
 		{:else}
 			You can read here, but this server doesn’t let you post, react, or join rooms.
 		{/if}
@@ -40,3 +44,7 @@
 		<Button variant="primary" size="sm" onclick={onsignin} label="Sign in" />
 	{/if}
 </div>
+
+<style>
+	.visitor { display: flex; align-items: center; gap: 0.45rem; font-weight: 600; color: var(--ink); }
+</style>

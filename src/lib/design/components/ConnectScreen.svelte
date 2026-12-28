@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand } from '$lib/product';
 	import type { Snippet } from 'svelte';
 	import type { ClassValue } from 'svelte/elements';
 	import ConnectHeader from './ConnectHeader.svelte';
@@ -83,7 +84,7 @@
 	const askName = $derived(!(current === 'webauthn' && passkeyAction === 'login'));
 	const hint = $derived.by(() => {
 		if (notice) return notice;
-		if (current !== 'webauthn') return HINTS[current] ?? 'A sign-in Apron doesn’t know; it will try anyway.';
+		if (current !== 'webauthn') return HINTS[current] ?? brand('unknownSignIn');
 		if (passkeyAction === 'register') return 'Creates an account and saves a new passkey for it on this device. Your display name names both.';
 		return 'Your device lists the passkeys saved for this server: pick one to sign in to its account.' + (signUp ? '' : ' New here? Create an account another way first.');
 	});
