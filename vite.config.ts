@@ -317,6 +317,7 @@ export default defineConfig(({ command }) => {
 				},
 				// Strict (every route prerendered) where /__preview is: without it, that one route is left out on purpose.
 				adapter: adapter({ strict: preview }),
+				serviceWorker: { register: false },
 				// Open tabs look for a newer deploy every 5 minutes, and on coming back after as long away, and offer a
 				// reload (UpdateNotice).
 				version: { pollInterval: UPDATE_POLL_MS }

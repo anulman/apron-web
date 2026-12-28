@@ -2,6 +2,11 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		<script>
+			if (location.hash.startsWith('#setup=') || ['#/poll', '#/notice', '#/customize'].includes(location.hash)) location.replace('/pip/' + location.hash);
+			if (location.hash === '#/home' || location.hash === '#/chat') history.replaceState(null, '', '/');
+			window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+		</script>
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
 		<!-- Dark or light from the first frame, before the stylesheet arrives (tokens.css says the same); a saved mode below. -->

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { brand, product } from '$lib/product';
 	import { commandReference, docViewerHost, editorsNudge, fileUpload, avatarUpload, queuedFiles, installNudge, descriptionSheet, mentionAddLine, messageEditor, newPrivateDialog, newThreadDialog, pendingMenuHost, profileCardHost, reactorsPopover, searchDialog, selectionBar, serverPaneHost, jobBarHost, shortcutsDialog, signInLinkDialog } from '$lib/components/lazy';
 	import { onMount, tick, untrack } from 'svelte';
 	import { fromAction, type Attachment as SvelteAttachment } from 'svelte/attachments';
@@ -1212,13 +1213,13 @@
 	// `server.agent` names the implementation, for debugging, not the server: its host and path are the label.
 	/** What an archive's server says of it (`ext:archive`, ARCHIVE.md §4.1), while reading one. */
 	let archive = $derived(serverArchive(session.server));
-	let backendLabel = $derived(serverLabel(archive?.server ?? serverInput) || 'Apron');
+	let backendLabel = $derived(serverLabel(archive?.server ?? serverInput) || product);
 	/** In place of the guest's read-only line, while reading an archive: whose it is, and from when. */
 	let archiveNote = $derived.by(() => {
 		if (!archive) return undefined;
 		const saved = new Date(archive.exportedAt ?? '');
 		const when = Number.isNaN(saved.getTime()) ? '' : `, saved ${saved.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`;
-		return `An export from ${serverLabel(archive.server ?? '') || 'an Apron server'}${when}. It’s read-only.`;
+		return `An export from ${serverLabel(archive.server ?? '') || brand('exportServer')}${when}. It’s read-only.`;
 	});
 	/** How the connected server shows itself (§3.1): its title and avatar, never what it is known by (§1). */
 	let currentLook = $derived(client && session.server ? serverLook(session.server, client.url) : {});
@@ -2284,7 +2285,7 @@
 		notificationState = permission;
 		if (permission === 'denied') return 'denied';
 		if (permission !== 'granted') return 'unsupported';
-		const shown = await showNotification('Apron', { body: 'This is a test. New messages will show up like this.', tag: 'apron:test', renotify: true }, () => window.focus());
+		const shown = await showNotification(product, { body: 'This is a test. New messages will show up like this.', tag: 'apron:test', renotify: true }, () => window.focus());
 		return shown ? 'sent' : 'error';
 	}
 
@@ -5060,20 +5061,13 @@
 
 <svelte:head>
 	<title>{pageTitle}</title>
-	<meta name="description" content="Apron, a chat frontend for the Apron Chat Protocol." />
+	<meta name="description" content={brand('description')} />
 	<!-- Its text, set as text: whom the pane's messages mention who isn't here, greyed (absentMentionsCss). -->
 	<svelte:element this={'style'}>{absentMentionsStyle}</svelte:element>
-	<!-- Link previews. og.png is apron.chat's `npm run screenshot -- og`; absolute, as crawlers require. -->
 	<meta property="og:type" content="website" />
-	<meta property="og:site_name" content="Apron" />
-	<meta property="og:title" content="Apron" />
-	<meta property="og:description" content="Apron, a chat frontend for the Apron Chat Protocol." />
-	<meta property="og:url" content="https://web.apron.chat/" />
-	<meta property="og:image" content="https://web.apron.chat/og.png" />
-	<meta property="og:image:width" content="2400" />
-	<meta property="og:image:height" content="1260" />
-	<meta property="og:image:alt" content="The Apron web client: an engineering room with a mention, a replied-to message, reactions and a benchmark in a terminal, beside rooms, a thread, direct messages and members." />
-	<meta name="twitter:card" content="summary_large_image" />
+	<meta property="og:site_name" content={product} />
+	<meta property="og:title" content={product} />
+	<meta property="og:description" content={brand('description')} />
 </svelte:head>
 
 {#if client && links.asked && signInLinkDialog.component}
@@ -5094,7 +5088,7 @@
 	<AppShell viewport />
 {:else if elsewhere}
 	<main class="ap-elsewhere" data-testid="open-elsewhere">
-		<EmptyState title="Apron is open in another window" detail={`Only one window at a time connects to ${serverLabel(elsewhere)} in this browser. Do you want to use Apron in this window?`}>
+		<EmptyState title={brand('otherWindow')} detail={brand('switchWindow', {server: serverLabel(elsewhere)})}>
 			{#snippet actions()}<Button variant="primary" data-testid="use-here" onclick={useHere}>Use here</Button>{/snippet}
 		</EmptyState>
 	</main>
@@ -5252,7 +5246,7 @@
 					<TimelineMessage row={() => tailView(item)} on={messageHandlers} testids={MESSAGE_TESTIDS} embed={messageEmbed} />
 				{/each}
 				{:else if timeline.length === 0 && !privateIntro && !paneTail.length}
-					<EmptyState title={activeThread ? 'No replies yet' : 'Nothing here yet'} detail={activeThread ? 'Reply below to continue the thread.' : `Start the conversation in ${activeRoom.title}.`} />
+					<EmptyState title={activeThread ? 'No replies yet' : 'Nothing here yet'} detail={activeThread ? 'Reply below to continue the thread.' : session.readOnly ? 'No public messages.' : `Start the conversation in ${activeRoom.title}.`} />
 				{:else}
 					{#if privateIntro}
 						<PrivateIntro {...privateIntro} testid="private-intro" />
@@ -5333,7 +5327,7 @@
 				<!-- Signed out (`denied`, waiting for a sign-in, or no way to sign in by itself): nothing typed could be sent, so no composer, and the banner's Sign in. -->
 				<ReadOnlyBar signedOut onsignin={signInAgain} />
 			{:else if session.readOnly}
-				<ReadOnlyBar guest={!session.passkeySession} canSignIn={signInScheme(session.server, passkeyUnavailable) !== undefined} archive={archiveNote} onsignin={() => openConnect({ signIn: true })} />
+				<ReadOnlyBar visitor={session.you?.user_id.startsWith('anon-') ? session.you : undefined} guest={!session.passkeySession} canSignIn={signInScheme(session.server, passkeyUnavailable) !== undefined} archive={archiveNote} onsignin={() => openConnect({ signIn: true })} />
 			{:else}
 				<!--
 					The line saying whom the draft mentions who isn't here, and whether Send adds them first; and the ask whether
