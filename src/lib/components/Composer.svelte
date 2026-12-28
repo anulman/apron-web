@@ -19,6 +19,7 @@
 	import MentionText from './MentionText.svelte';
 	import Embed from './embeds/Embed.svelte';
 	import StagedFile from './StagedFile.svelte';
+	import Dictate from './Dictate.svelte';
 	import DesignComposer from '$lib/design/components/Composer.svelte';
 	import MessageField from './MessageField.svelte';
 	import { VoiceRecorder, type VoiceFormat } from '$lib/ui/voice-recorder.svelte';
@@ -57,6 +58,7 @@
 		 * connection, and only Send waits for it (`holdSend`).
 		 */
 		disabled?: boolean;
+		dictation?: string;
 		/**
 		 * The field takes typing, but nothing sends yet: Send stays off and Enter keeps the draft, as while the
 		 * connection is down or still coming up.
@@ -148,7 +150,7 @@
 		/** The reply's tab: its text goes to the message replied to. */
 		onjumpreply?: () => void;
 	}
-	let { value = $bindable(), pane, mentions = $bindable([]), dismissed = $bindable([]), placeholder, disabled = false, holdSend = false, canUpload, files = [], uploadLimits, canCommand = false, live, people, outsiders, quiet, rooms = [], commands, reply, oninput, onsend, onfiles, onunstage, onrename, oncancelreply, onescape, onup, onrecall, onmention, outsideLabel, waitUntil, sending = false, edit, onjumpreply }: Props = $props();
+	let { dictation, value = $bindable(), pane, mentions = $bindable([]), dismissed = $bindable([]), placeholder, disabled = false, holdSend = false, canUpload, files = [], uploadLimits, canCommand = false, live, people, outsiders, quiet, rooms = [], commands, reply, oninput, onsend, onfiles, onunstage, onrename, oncancelreply, onescape, onup, onrecall, onmention, outsideLabel, waitUntil, sending = false, edit, onjumpreply }: Props = $props();
 
 	/** The field: chips and autocomplete, as in the message editor. */
 	let field = $state<MessageField | undefined>();
@@ -401,6 +403,7 @@
 	{waitUntil}
 	{sending}
 	field={editable}
+	beforeSend={microphone}
 	onemoji={openEmoji}
 	{emojiOpen}
 	bind:emojiButton
@@ -436,6 +439,12 @@
 	editText={edit?.quote?.text}
 	onquote={edit ? edit.onjump : onjumpreply}
 />
+
+{#snippet microphone()}
+	{#if dictation && !disabled && !live && !edit}
+		{#key `${pane}:${dictation}`}<Dictate token={dictation} insert={(text) => field?.insert(text)} />{/key}
+	{/if}
+{/snippet}
 
 {#snippet editable({ placeholder, disabled, label }: ComposerField)}
 	{#if edit}

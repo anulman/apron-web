@@ -123,6 +123,7 @@
 		emojiTestid?: string;
 		/** `data-testid` on Send. */
 		sendTestid?: string;
+		beforeSend?: Snippet;
 		/** Classes for the default field, the textarea, added to its own; a `field` of your own takes its own. */
 		class?: ClassValue;
 		/**
@@ -173,7 +174,7 @@
 	let {
 		room, placeholder, value = $bindable(''), oninput, onsend, canSend, waitUntil, sending = false, canUpload, onfiles, accept, onattachdraft, disabled, canRecord, onrecord, onstoprecording, recording, recordingTime, thread, canCommand, live,
 		field, onemoji, emojiOpen, emojiButton = $bindable(), reply, replyText, oncancelreply, attachments, previews, preview, onremovepreview, picker,
-		replyTestid, attachmentsTestid, previewsTestid, fileInputTestid, commandTestid, liveTestid, emojiTestid, sendTestid, class: className,
+		replyTestid, attachmentsTestid, previewsTestid, fileInputTestid, commandTestid, liveTestid, emojiTestid, beforeSend, sendTestid, class: className,
 		onexpand, expanded = false, oncollapse, toolbar, rendered, previewing = false, onpreview, sendKeys, facts, expandTestid, panelTestid, oncancel, editText, onquote
 	}: Props = $props();
 
@@ -395,6 +396,7 @@
 				</span>
 			{/if}
 			{#if expanded && sendKeys?.length && !recording}<span class="ap-composer-keys">{#each sendKeys as key, index (index)}<kbd>{key}</kbd>{/each} to {editing ? 'save' : 'send'}</span>{/if}
+			{@render beforeSend?.()}
 			<!-- Pressing Send leaves the focus in the field, so a phone's keyboard stays up between messages rather than dropping and coming back. -->
 			<Button type="submit" size="sm" variant="primary" class={waitLeft > 0 ? 'ap-composer-wait' : sending ? 'ap-composer-sending' : undefined} data-testid={sendTestid} onmousedown={(e) => e.preventDefault()} aria-label={editing ? 'Save changes' : waitLeft > 0 ? `Send again in ${waitWords(waitLeft, waitLeft >= LONG_WAIT_MS)}` : sending ? 'Sending…' : cmd ? 'Run command' : 'Send message'} title={editing && !sendable ? 'A message needs text or an attachment; delete it instead' : undefined} disabled={disabled || recording || !sendable || waitLeft > 0 || sending}>
 				{#snippet children()}{#if editing}Save{:else if waitLeft > 0}<Hourglass size={14} aria-hidden="true" />{waitLabel(waitLeft, waitLeft >= LONG_WAIT_MS)}{:else if sending}<span class="ap-composer-send-label">{cmd ? 'Run' : 'Send'}</span><span class="ap-composer-spin" aria-hidden="true"></span>{:else}{cmd ? 'Run' : 'Send'}{/if}{/snippet}

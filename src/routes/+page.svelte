@@ -5366,6 +5366,7 @@
 				{:else}
 				<Composer
 					bind:this={composer}
+					dictation={canCompose && session.you?.user_id === 'owner' && activeRoom.id === 'personal' ? client?.revealToken() : undefined}
 					bind:value={drafts.text}
 					pane={draftKey(activeThread ?? selectedRoomId ?? session.activeRoomId ?? '')}
 					bind:mentions={composerMentions}
